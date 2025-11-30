@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Draw & Animate Forest - Welcome</title>
+    <link rel="stylesheet" href="intro.css">
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="screen active">
+        <div class="intro-content">
+            <h1 class="title">🌲 Draw & Animate Forest 🌲</h1>
+            <p class="subtitle">Where Your Imagination Comes to Life</p>
+            <div class="features">
+                <div class="feature">✨ Draw or upload your creations</div>
+                <div class="feature">🎮 Explore in immersive 3D</div>
+                <div class="feature">🤖 AI-powered animations</div>
+                <div class="feature">💎 Collect magical crystals</div>
+            </div>
+            <button id="enter-btn" class="main-btn pulse">
+                🚪 Tap to Enter Virtual Forest
+            </button>
+        </div>
+        <div class="particles"></div>
+    </div>
+
+    <!-- Menu Screen -->
+    <div id="menu-screen" class="screen">
+        <div class="menu-content">
+            <h2 class="menu-title">🌲 Forest Portal 🌲</h2>
+            <div class="menu-options">
+                <button id="new-game-btn" class="menu-btn">
+                    <span class="btn-icon">🆕</span>
+                    <span class="btn-text">Start New Adventure</span>
+                    <span class="btn-desc">Begin fresh in the magical forest</span>
+                </button>
+                
+                <button id="load-game-btn" class="menu-btn" disabled>
+                    <span class="btn-icon">📂</span>
+                    <span class="btn-text">Load Saved Game</span>
+                    <span class="btn-desc" id="save-info">No saved game found</span>
+                </button>
+                
+                <button id="back-btn" class="menu-btn secondary">
+                    <span class="btn-icon">◀️</span>
+                    <span class="btn-text">Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div id="confirm-dialog" class="dialog">
+        <div class="dialog-content">
+            <h3>⚠️ Start New Game?</h3>
+            <p>This will delete your current saved game. Are you sure?</p>
+            <div class="dialog-buttons">
+                <button id="confirm-yes" class="dialog-btn confirm">Yes, Start Fresh</button>
+                <button id="confirm-no" class="dialog-btn cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="intro.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Draw & Animate Forest</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Redirect to intro if accessed directly (no mode parameter)
+        const urlParams = new URLSearchParams(window.location.search);
+        if (!urlParams.has('mode')) {
+            window.location.href = 'intro.html';
+        }
+    </script>
+    <style>
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        #loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255,255,255,0.3);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: white;
+            font-size: 1.5rem;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading Forest...</div>
+    </div>
+    <div class="container">
+        <header>
+            <h1>🌲 Draw & Animate Forest 🌲</h1>
+            <p>Draw something and watch it come alive in the magical forest!</p>
+        </header>
+        
+        <div class="main-content">
+            <!-- 3D Forest Scene -->
+            <div class="forest-container">
+                <canvas id="forest-canvas"></canvas>
+                <div id="score-display">Crystals: 0/20 ✨</div>
+                <div id="selection-hint" style="display: none;">Selected! Drag to move | DELETE to remove</div>
+                <button id="delete-selected" style="display: none;">🗑️ Delete Selected</button>
+                <button id="exit-explore" style="display: none;">🚪 Exit Explore Mode</button>
+                <button id="fullscreen-btn" style="display: none;">🖥️ Fullscreen</button>
+                <div id="explore-controls" style="display: none;">
+                    <strong>Controls:</strong> WASD = Look | Arrows = Move | Space = Up | Shift = Down | 1 = Zoom In | 2 = Zoom Out | F = Fullscreen | ESC = Exit
+                </div>
+                
+                <div class="forest-controls">
+                    <button id="save-game-btn">💾 Save Game</button>
+                    <button id="clear-forest">Clear All Drawings</button>
+                    <button id="toggle-animation">Pause Animation</button>
+                    <button id="main-menu-btn">🏠 Main Menu</button>
+                </div>
+            </div>
+            
+            <!-- Drawing Interface -->
+            <div class="drawing-container">
+                <canvas id="drawing-canvas"></canvas>
+                <div class="drawing-controls">
+                    <div class="color-picker">
+                        <input type="color" id="color-picker" value="#ff6b6b">
+                        <label for="color-picker">Color</label>
+                    </div>
+                    <div class="brush-size">
+                        <input type="range" id="brush-size" min="2" max="20" value="5">
+                        <label for="brush-size">Brush Size</label>
+                    </div>
+                    <button id="eraser-btn">🧹 Eraser</button>
+                    <button id="undo-btn" title="Undo (Ctrl+Z)">↶ Undo</button>
+                    <button id="redo-btn" title="Redo (Ctrl+Y)">↷ Redo</button>
+                    <button id="clear-canvas">Clear</button>
+                    <label for="image-upload" class="upload-btn">📁 Upload Image</label>
+                    <input type="file" id="image-upload" accept="image/*" style="display: none;">
+                    <button id="add-to-forest">Add Drawing to Forest</button>
+                    <button id="animate-drawing">Animate Drawing!</button>
+                    <button id="explore-mode">Explore with Drawing</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chatbot Bubble (outside containers for proper z-index) -->
+    <div id="chatbot-bubble" class="chatbot-bubble">
+        <div class="chatbot-header">
+            <span class="header-text">🤖 Drawing AI Assistant</span>
+            <span class="header-emoji">🤖</span>
+            <button id="toggle-chat">−</button>
+        </div>
+        <div class="chatbot-content">
+            <div id="chat-messages" class="chat-messages">
+                <div class="bot-message">
+                    👋 <strong>Welcome!</strong> Select a drawing and give it commands!<br><br>
+                    <strong>🎮 Movement Commands:</strong><br>
+                    • "Come closer" / "Come here"<br>
+                    • "Fly" / "Fly up" / "Soar"<br>
+                    • "Walk" / "Move around"<br>
+                    • "Run" / "Sprint"<br>
+                    • "Jump" / "Bounce" / "Hop"<br>
+                    • "Follow me" / "Follow"<br><br>
+                    <strong>🎨 Action Commands:</strong><br>
+                    • "Dance" / "Spin" / "Twirl"<br>
+                    • "Flip" / "Backflip"<br>
+                    • "Roll" / "Barrel roll"<br>
+                    • "Shake" / "Wiggle"<br>
+                    • "Grow" / "Get bigger"<br>
+                    • "Shrink" / "Get smaller"<br>
+                    • "Glow" / "Shine" / "Sun"<br>
+                    • "Teleport" / "Warp"<br>
+                    • "Stop" / "Freeze"<br>
+                    • "Reset" / "Go back"
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" id="chat-input" placeholder="Type a command...">
+                <button id="send-chat">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
